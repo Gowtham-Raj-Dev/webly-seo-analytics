@@ -64,6 +64,7 @@
     { path: '/', title: 'Webly: Free Website Analytics & SEO Audit Tool | CodeLove', desc: 'Free website analytics dashboard and SEO audit tool. Google Analytics, Search Console and AdSense for all your sites in one place, plus a 30+ point site audit.', priority: '1.0' },
     { path: '/tools/', title: 'Free SEO Tools: Site Audit, Broken Links, PageSpeed | Webly', desc: '9 free SEO tools in one place: site audit with fixes, site health checker, broken link checker, PageSpeed checker, keyword rank tracker, uptime monitor and more.', priority: '0.9' },
     { path: '/sites/', title: 'Connected Sites: Websites Using Webly | Webly', desc: 'Websites connected to Webly by their owners. Discover new sites, or connect your own Google account to get your site listed here for free.', priority: '0.8' },
+    { path: '/community/', title: 'Community Messages: Feedback & SEO Tool Ideas | Webly', desc: 'Share feedback, SEO audit check requests, analytics suggestions, or bug reports for Webly. Replies from Gowtham appear right here.', priority: '0.7' },
     ...TOOLS.map((t) => ({ path: t.path, title: t.title, desc: t.desc, priority: '0.8', tool: t.id })),
   ];
   root.PAGES = { TOOLS, ROUTES, bySlug: (s) => TOOLS.find((t) => t.slug === s), byId: (id) => TOOLS.find((t) => t.id === id), route: (p) => ROUTES.find((r) => r.path === p) };
