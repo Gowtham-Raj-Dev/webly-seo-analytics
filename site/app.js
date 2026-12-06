@@ -248,6 +248,8 @@ const NAMES = { ga: 'Google Analytics', gsc: 'Search Console', ads: 'AdSense' };
 /* ---------- shell ---------- */
 const NAV = [['', 'home', 'Overview'], ['visitors', 'pulse', 'Webly Analytics', 'live'],['analytics', 'chart', 'Analytics', 'ga'], ['search', 'search', 'Search Console', 'gsc'], ['adsense', 'dollar', 'AdSense', 'ads'], ['H', 'Workspace'], ['tools', 'tools', 'Tools', '9'], ['reports', 'file', 'Reports'], ['H', 'Account'], ['connect', 'plug', 'Connections']];
 const TITLES = { '': ['Overview', 'Everything about your sites, in one place'], visitors: ['Webly Analytics', 'Real-time visitors from your own Webly tag'], analytics: ['Analytics', 'Visitors from Google Analytics'], search: ['Search Console', 'How you show up on Google'], adsense: ['AdSense', 'Your earnings and site approval'], tools: ['Tools', '9 helpers that audit your sites and generate problem fixes'], reports: ['Reports', 'One click report you can read or hand to an AI'], connect: ['Connections', 'Link your Google account and choose sites'], explore: ['Explore sites', `Websites that chose to be shown on ${BRAND.name}`] };
+const SEC_C = { '': '#4f46e5', visitors: '#ec4899', analytics: '#f59e0b', search: '#22c55e', adsense: '#3b82f6', tools: '#14b8a6', reports: '#8b5cf6', connect: '#0ea5e9' };
+const SHORT = { '': 'Home', visitors: 'Live', analytics: 'GA4', search: 'Search', adsense: 'AdSense', tools: 'Tools', reports: 'Reports', connect: 'Connect' };
 const route = () => (location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0]) || '';
 const toolId = () => location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[1] || '';
 
@@ -260,8 +262,21 @@ function shell(r) {
   const sites = enabled(), cur = S.site === 'all' ? null : sites.find((s) => s.d === S.site);
   const tt = TITLES[r] || TITLES[''], showCtl = ['', 'analytics', 'search', 'adsense'].includes(r);
   const nm = S.demo ? 'Demo user' : (S.user && S.user.name) || 'You', em = S.demo ? 'demo data' : (S.user && S.user.email) || '';
-  return `<div class="shell"><aside class="side"><a class="brand" href="/" data-nav title="${BRAND.name} home"><span class="logo">${I('pulse')}</span>${BRAND.name}</a><nav class="nav">${nav}</nav>
-    ${(() => { const st = Object.keys(S.conn).filter((k) => S.conn[k] && !PX.has(k)).length; return `<div class="upgrade"><b>${S.demo ? 'Demo mode' : st ? 'Session ended' : connCount() + '/3 connected'}</b><small>${S.demo ? 'Showing sample numbers.' : st ? 'Reconnect to load fresh numbers.' : connCount() === 3 ? 'All sources are live.' : 'Connect the rest to unlock every report.'}</small><br><button data-go="connect">${S.demo ? 'Use my data' : st ? 'Reconnect' : connCount() === 3 ? 'Manage' : 'Connect now'}</button></div>`; })()}</aside>
+  // Sidebar, two parts: black icon rail (every section) + a panel for the current section (its tools, or your sites).
+  const dotOf = (k) => (S.demo || (S.conn[k] && PX.has(k)) ? 'ok' : S.conn[k] ? 'warn' : 'off');
+  const items = NAV.filter((n) => n[0] !== 'H');
+  const curN = items.find((n) => n[0] === r) || items[0], color = SEC_C[curN[0]] || '#4f46e5';
+  const rail = items.map((n) => `<a href="#/${n[0]}" class="wr-item${r === n[0] ? ' on' : ''}" style="--c:${SEC_C[n[0]] || '#4f46e5'}" title="${esc(n[2])}"${r === n[0] ? ' aria-current="page"' : ''}><span class="wr-ic">${I(n[1], 19)}${['ga', 'gsc', 'ads'].includes(n[3]) && dotOf(n[3]) !== 'ok' ? `<i class="wr-dot ${dotOf(n[3])}"></i>` : ''}${n[3] === 'live' ? '<i class="wr-dot live"></i>' : ''}</span><span class="wr-label">${SHORT[n[0]] || n[2]}</span></a>`).join('');
+  const tid = r === 'tools' ? toolId() : '';
+  const st = Object.keys(S.conn).filter((k) => S.conn[k] && !PX.has(k)).length;
+  const sub = ['ga', 'gsc', 'ads'].includes(curN[3]) ? `<i class="ndot ${dotOf(curN[3])}"></i>${dotOf(curN[3]) === 'ok' ? 'Connected' : dotOf(curN[3]) === 'warn' ? 'Reconnect needed' : 'Not connected'}` : esc(tt[1]);
+  let list = '';
+  if (r === 'tools') list = `<div class="wp-label">Tools</div><nav class="wp-list">${TL.list.map((t) => `<a href="#/tools/${t.id}" class="${tid === t.id || tid === t.slug ? 'on' : ''}">${I(t.i, 17)}<span>${esc(t.n)}</span></a>`).join('')}</nav>`;
+  else if (showCtl && sites.length) list = `<div class="wp-label">Sites</div><nav class="wp-list">${[`<a data-site="all" class="${S.site === 'all' ? 'on' : ''}">${I('globe', 17)}<span>All sites</span><em>${sites.length}</em></a>`, ...sites.map((s) => `<a data-site="${esc(s.d)}" class="${S.site === s.d ? 'on' : ''}" title="${esc(s.d)}">${fav(s)}<span>${esc(s.n)}</span></a>`)].join('')}</nav>`;
+  return `<div class="shell"><aside class="side wside" style="--c:${color}"><a class="brand" href="/" data-nav title="${BRAND.name} home"><span class="logo">${I('pulse')}</span><span class="wb-t">${BRAND.name}<small>Website tools</small></span></a>
+    <div class="wrail" role="navigation" aria-label="Sections">${rail}</div>
+    <div class="wpanel"><div class="wp-head"><span class="wp-ic">${I(curN[1], 18)}</span><div class="wp-t"><b>${esc(tt[0])}</b><span>${sub}</span></div></div>${list}
+    <div class="wp-conn"><b>${S.demo ? 'Demo mode' : st ? 'Session ended' : connCount() + '/3 connected'}</b><small>${S.demo ? 'Showing sample numbers.' : st ? 'Reconnect to load fresh numbers.' : connCount() === 3 ? 'All sources are live.' : 'Connect the rest to unlock every report.'}</small><button data-go="connect">${S.demo ? 'Use my data' : st ? 'Reconnect' : connCount() === 3 ? 'Manage' : 'Connect now'}</button></div></div></aside>
     <main class="main"><div class="top"><div class="title"><h1>${tt[0]}</h1><p>${tt[1]}</p></div>
       ${showCtl ? `<div class="menu" id="mSite"><button class="ctl" data-menu="mSite">${cur ? fav(cur) : `<span class="fav" style="background:var(--a1)">${I('globe', 15)}</span>`}<span>${cur ? esc(cur.n) : 'All sites'}</span>${I('chev', 16)}</button><div class="drop dsite">${sites.length > 6 ? '<input class="input dsearch" placeholder="Search sites..." data-dsearch autocomplete="off">' : ''}<a data-site="all" class="${S.site === 'all' ? 'on' : ''}"><span class="fav" style="background:var(--a1)">${I('globe', 15)}</span>All sites</a>${sites.map((s) => `<a data-site="${esc(s.d)}" class="${S.site === s.d ? 'on' : ''}">${fav(s)}<span><b style="display:block">${esc(s.n)}</b><small style="color:var(--tx3)">${esc(s.d)}</small></span></a>`).join('')}</div></div>
       ` : ''}${showCtl || r === 'visitors' ? rangePicker() : ''}
