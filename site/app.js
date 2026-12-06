@@ -239,7 +239,16 @@ function donut(items) {
 }
 const PAL = ['#4f46e5', '#0891b2', '#db2777', '#d97706', '#16a34a', '#7c3aed'];
 const delta = (d) => `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '&#9650;' : '&#9660;'} ${Math.abs(d).toFixed(1)}%</span>`;
-const fav = (s, icon) => { const i = S.info[s.d], g = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(s.d)}&sz=64`, src = icon || (i && i.icon) || g; return `<span class="fav" style="background:${s.c}">${esc(s.n[0])}<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-g="${esc(g)}" onerror="if(this.dataset.g&&this.src!==this.dataset.g){this.src=this.dataset.g}else{this.remove()}"></span>`; };
+// Site icon: the site's own icon (from its page), else Google's favicon service, else the site's /favicon.ico.
+// Google answers a 16px grey globe when it has no icon: that one is dropped, so the coloured letter tile shows instead.
+const fav = (s, icon) => { const i = S.info[s.d], g = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(s.d)}&sz=64`, src = icon || (i && i.icon) || g; return `<span class="fav" style="background:${s.c}">${esc(s.n[0])}<img src="${esc(src)}" alt="" decoding="async" referrerpolicy="no-referrer" data-g="${esc(g)}" data-d="${esc(s.d)}" onload="favOk(this)" onerror="favErr(this)"></span>`; };
+window.favOk = (im) => { if (im.src.includes('/s2/favicons') && im.naturalWidth <= 16) favErr(im); else im.classList.add('ok'); };
+window.favErr = (im) => {
+  const d = im.dataset.d, step = +(im.dataset.s || 0); im.dataset.s = step + 1;
+  if (step === 0 && im.dataset.g && im.src !== im.dataset.g) im.src = im.dataset.g;
+  else if (step <= 1 && d && !im.src.endsWith('/favicon.ico')) im.src = `https://${d}/favicon.ico`;
+  else im.remove();
+};
 const kpiTile = (l, v, d, ic) => `<div class="card kpi c3"><div class="kh"><span class="tile">${I(ic, 16)}</span>${d == null ? '' : delta(d)}</div><div class="v">${v}</div><div class="l">${l}</div></div>`;
 const kpis = (a) => `<div class="c12 bento kpis" style="grid-column:span 12">${a.join('')}</div>`;
 const none = (k, t) => `<div class="card c12 empty"><div style="width:48px;height:48px;border-radius:12px;background:var(--card2);display:grid;place-items:center;margin:0 auto 12px;color:var(--a2)">${I('plug', 24)}</div><h3 style="font-size:17px">Connect ${t} to see this</h3><p style="margin:6px 0 16px">One Google sign-in, read-only access. You can disconnect any time.</p><button class="btn p" data-act="connect" data-k="${k}">Connect ${t}</button></div>`;
@@ -796,13 +805,19 @@ async function render() {
   const seq = render.seq = (render.seq || 0) + 1, y = window.scrollY, ks = render.keepScroll; render.keepScroll = false;
   const what = 'Loading ' + (TITLES[key] || TITLES[''])[0] + '...';
   document.body.classList.add('busy');
-  app.innerHTML = shell(key); document.getElementById('view').innerHTML = skel(real() && !PX.R.loaded ? 'Loading your data from Google...' : what);
+  // The sidebar/top bar are only rebuilt when they really change (no flicker, the panel keeps its scroll), and the
+  // loading placeholders only appear if the data takes longer than a blink.
+  const later = (msg) => { const v0 = document.getElementById('view'); if (v0) v0.classList.add('stale'); return setTimeout(() => { const v1 = document.getElementById('view'); if (seq === render.seq && v1) { v1.innerHTML = skel(msg); v1.classList.remove('stale'); } }, 180); };
+  paintShell(key);
+  let skT = later(real() && !PX.R.loaded ? 'Loading your data from Google...' : what);
   try { await ensureData(); await prefetch(key); } catch (e) { X.err = e; }
+  clearTimeout(skT);
   if (seq !== render.seq) return;
-  app.innerHTML = shell(key); banner(); document.getElementById('view').innerHTML = skel(what);
+  paintShell(key); banner();
+  skT = later(what);
   const v = document.getElementById('view');
-  if (tid && TL.list.some((t) => t.id === tid || t.slug === tid)) cleanup = TL.render(tid, v) || null;
-  else { SEC.cleanup = null; let html; try { html = await V[key](tab); } catch (e) { html = '<div class="card c12" style="border-color:var(--bad)"><span class="tag bad">Problem</span> ' + esc(e.message) + '</div>'; } if (seq !== render.seq) return; v.innerHTML = html; cleanup = SEC.cleanup || null; SEC.cleanup = null; }
+  if (tid && TL.list.some((t) => t.id === tid || t.slug === tid)) { clearTimeout(skT); v.classList.remove('stale'); cleanup = TL.render(tid, v) || null; }
+  else { SEC.cleanup = null; let html; try { html = await V[key](tab); } catch (e) { html = '<div class="card c12" style="border-color:var(--bad)"><span class="tag bad">Problem</span> ' + esc(e.message) + '</div>'; } clearTimeout(skT); if (seq !== render.seq) return; v.innerHTML = html; v.classList.remove('stale'); cleanup = SEC.cleanup || null; SEC.cleanup = null; }
   document.body.classList.remove('busy');
   bindCharts(); window.scrollTo(0, ks ? y : 0);
   autoList();
@@ -810,6 +825,16 @@ async function render() {
   if (key === 'connect' && S.user && !render.mine) { render.mine = true; loadMine().then(() => { if (route() === 'connect') rerender(); }); }
 }
 const rerender = () => { render.keepScroll = true; render(); };
+/** Puts the dashboard frame (sidebar + top bar) on the page, only when it changed; the sidebar keeps its scroll. */
+function paintShell(key) {
+  const h = shell(key);
+  if (paintShell.last === h && document.getElementById('view')) return;
+  const ps = document.querySelector('.wpanel'), rs = document.querySelector('.wrail');
+  const pTop = ps ? ps.scrollTop : 0, rTop = rs ? rs.scrollTop : 0;
+  app.innerHTML = h; paintShell.last = h;
+  const p2 = document.querySelector('.wpanel'), r2 = document.querySelector('.wrail');
+  if (p2) p2.scrollTop = pTop; if (r2) r2.scrollTop = rTop;
+}
 
 document.addEventListener('click', async (e) => {
   const q = (s) => e.target.closest(s); let el;

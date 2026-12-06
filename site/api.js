@@ -34,7 +34,10 @@
   const memo = (k, fn) => { if (!cache.has(k)) cache.set(k, fn().catch((e) => { cache.delete(k); throw e; })); return cache.get(k); };
   async function api(src, url, body, method) {
     const t = tok(src); if (!t) throw new NeedAuth(src);
-    const r = await fetch(url, { method: method || (body ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    // 25 s cap per Google call, so a slow or stuck request never leaves a page loading forever
+    let r;
+    try { r = await fetch(url, { method: method || (body ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined }); }
+    catch (e) { throw new Error(e && e.name === 'TimeoutError' ? `${NAME[src]} is taking too long to answer. Try again in a moment.` : `Could not reach ${NAME[src]}. Check your internet connection.`); }
     if (r.status === 401) { delete T[src]; saveT(); throw new NeedAuth(src); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {

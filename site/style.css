@@ -704,3 +704,28 @@ body.busy:before{content:"";position:fixed;top:0;left:0;height:3px;z-index:200;b
 .pal-foot{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--tx3)}
 .pal-foot span{display:inline-flex;align-items:center;gap:4px}
 @media(max-width:900px){.pal-foot{display:none}#pal{padding-top:8vh}}
+
+/* ---------- thin scrollbars: one look for the light theme, one for the dark theme ---------- */
+[data-theme=light]{--sb:#cfd5df;--sb-h:#a9b1bf}
+[data-theme=dark]{--sb:#2a2b31;--sb-h:#44464f}
+*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-h)}
+::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none}
+.wpanel{scrollbar-gutter:stable}
+.wpanel::-webkit-scrollbar{width:4px}
+.wpanel:not(:hover)::-webkit-scrollbar-thumb{background:transparent}
+.wpanel:not(:hover){scrollbar-color:transparent transparent}
+
+/* site icons fade in over the coloured letter tile (no white boxes while loading) */
+.fav img{opacity:0;transition:opacity .2s}
+.fav img.ok{opacity:1}
+
+/* page change: the old content dims for a moment instead of a full loading screen */
+#view{transition:opacity .15s}
+#view.stale{opacity:.45;pointer-events:none}
+
+/* the connection box stays at the bottom of the panel even with a long site list */
+.wpanel{padding-bottom:0}.wp-conn{position:sticky;bottom:0;z-index:1;background:var(--side);padding:14px 10px 16px;margin-top:auto}.wpanel .wp-list{padding-bottom:12px}
