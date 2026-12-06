@@ -1,0 +1,27 @@
+# Webly
+
+> Free website analytics dashboard and SEO audit tool. Google Analytics, Search Console and AdSense for all your sites in one place, plus a 30+ point site audit. Made by CodeLove (https://codelove.in). Free, read-only, works in the browser.
+
+## Main pages
+
+- [Webly: Free Website Analytics & SEO Audit Tool](https://webly.codelove.in/): Free website analytics dashboard and SEO audit tool. Google Analytics, Search Console and AdSense for all your sites in one place, plus a 30+ point site audit.
+- [Free SEO Tools: Site Audit, Broken Links, PageSpeed](https://webly.codelove.in/tools/): 9 free SEO tools in one place: site audit with fixes, site health checker, broken link checker, PageSpeed checker, keyword rank tracker, uptime monitor and more.
+- [Connected Sites: Websites Using Webly](https://webly.codelove.in/sites/): Websites connected to Webly by their owners. Discover new sites, or connect your own Google account to get your site listed here for free.
+- [Community Messages: Feedback & SEO Tool Ideas](https://webly.codelove.in/community/): Share feedback, SEO audit check requests, analytics suggestions, or bug reports for Webly. Replies from Gowtham appear right here.
+
+## Free SEO tools
+
+- [Site Audit & Fix Generator](https://webly.codelove.in/tools/site-audit/): Free website SEO audit. 30+ checks for SEO, speed and security, with a copy-paste code fix and an AI prompt for every problem found.
+- [Site Health Checker](https://webly.codelove.in/tools/site-health-checker/): Check your website health for free: home page, robots.txt, sitemap.xml, SEO tags, HTTPS and tracking codes, summed up in one simple score.
+- [Uptime Monitor](https://webly.codelove.in/tools/uptime-monitor/): Free uptime monitor for all your websites. See which site is down, since when, and how fast each one answers.
+- [Page Checker](https://webly.codelove.in/tools/page-checker/): Check every page from your sitemap for free: title, description, headings, canonical and status code, with missing and duplicate tags flagged.
+- [Broken Link Checker](https://webly.codelove.in/tools/broken-link-checker/): Find broken links and images on your website for free. See every dead link and exactly which page it is on, so you can fix it fast.
+- [Keyword Rank Tracker](https://webly.codelove.in/tools/keyword-rank-tracker/): Track your Google keyword rankings for free using your own Search Console data: position, clicks, impressions and change since last period.
+- [PageSpeed Checker](https://webly.codelove.in/tools/pagespeed-checker/): Free PageSpeed checker. Mobile and desktop Lighthouse scores, Core Web Vitals and the fixes that will speed up your website the most.
+- [UTM Builder](https://webly.codelove.in/tools/utm-builder/): Free UTM builder. Create tagged campaign links for Google Analytics in seconds and copy them in one click.
+- [Quick SEO Links](https://webly.codelove.in/tools/quick-links/): One click to Search Console, PageSpeed Insights, the Rich Results Test and other free SEO tools for any of your websites.
+
+## Optional
+
+- [Privacy](https://webly.codelove.in/privacy.html)
+- [Terms](https://webly.codelove.in/terms.html)

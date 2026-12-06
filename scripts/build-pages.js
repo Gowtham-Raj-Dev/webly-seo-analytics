@@ -34,11 +34,41 @@ function page(r, { noindex } = {}) {
       { '@type': 'WebPage', '@id': url + '#page', url, name: r.title, description: r.desc, isPartOf: { '@id': HOST + '/#website' }, inLanguage: 'en' },
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.n, item: c.u })) },
     ];
-    if (r.tool) { const t2 = byId(r.tool); graph.push({ '@type': 'WebApplication', name: `${t2.name} by Webly`, url, description: r.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, featureList: t2.points, publisher: { '@id': 'https://codelove.in/#organization' } }); }
+    if (r.tool) {
+      const t2 = byId(r.tool);
+      graph.push({ '@type': 'WebApplication', name: `${t2.name} by Webly`, url, description: r.desc, applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, featureList: t2.points, publisher: { '@id': 'https://codelove.in/#organization' } });
+      graph.push({ '@type': 'FAQPage', mainEntity: faq(t2).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+    }
     if (r.path === '/tools/') graph.push({ '@type': 'ItemList', itemListElement: ROUTES.filter((x) => x.tool).map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: HOST + x.path, name: byId(x.tool).name })) });
     h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 1)}\n</script>`);
+    // Real content in the HTML (crawlers that don't run JavaScript, and AI search, read this); app.js replaces it.
+    if (!noindex) h = h.replace('<div id="app"></div>', `<div id="app">${staticBody(r)}</div>`);
   }
   return h;
+}
+
+const escH = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function faq(t) {
+  return [
+    [`Is the ${t.name} free?`, `Yes. The ${t.name} on Webly is completely free. Sign in with your Google account; no credit card and nothing to install.`],
+    [`What does the ${t.name} check?`, t.points.join('. ') + '.'],
+    [`How do I use the ${t.name}?`, t.steps.map(([a, b], i) => `${i + 1}. ${a}: ${b}`).join(' ')],
+    ['Does Webly change anything on my website?', 'No. Webly only reads your pages and, if you connect them, your Google Analytics, Search Console and AdSense data, with read-only access. You can disconnect any time.'],
+  ];
+}
+function staticBody(r) {
+  const others = ROUTES.filter((x) => x.tool && x.path !== r.path).map((x) => `<li><a href="${x.path}">${escH(byId(x.tool).name)}</a>: ${escH(x.desc)}</li>`).join('');
+  const nav = `<nav class="seo-nav"><a href="/">Webly</a> · <a href="/tools/">Free SEO tools</a> · <a href="/dashboard">Open dashboard</a></nav>`;
+  if (r.tool) {
+    const t = byId(r.tool);
+    return `<article class="seo-pre">${nav}<h1>${escH(t.h1)}</h1><p>${escH(t.intro)}</p>
+<h2>What the ${escH(t.name)} checks</h2><ul>${t.points.map((p) => `<li>${escH(p)}</li>`).join('')}</ul>
+<h2>How to use it</h2><ol>${t.steps.map(([a, b]) => `<li><b>${escH(a)}</b>: ${escH(b)}</li>`).join('')}</ol>
+<h2>Questions</h2>${faq(t).map(([q, a]) => `<h3>${escH(q)}</h3><p>${escH(a)}</p>`).join('')}
+<h2>More free tools on Webly</h2><ul>${others}</ul></article>`;
+  }
+  if (r.path === '/tools/') return `<article class="seo-pre">${nav}<h1>Free SEO tools</h1><p>${escH(r.desc)}</p><ul>${ROUTES.filter((x) => x.tool).map((x) => `<li><a href="${x.path}">${escH(byId(x.tool).name)}</a>: ${escH(x.desc)}</li>`).join('')}</ul></article>`;
+  return `<article class="seo-pre">${nav}<h1>${escH(r.title.split('|')[0].trim())}</h1><p>${escH(r.desc)}</p><h2>Free tools</h2><ul>${others}</ul></article>`;
 }
 const write = (rel, html) => { const f = path.join(SITE, rel, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
 
@@ -48,4 +78,6 @@ write('/dashboard/', page({ path: '/dashboard', title: 'Dashboard · Webly', des
 
 const urls = [...ROUTES.map((r) => ({ loc: HOST + r.path, p: r.priority, f: r.path === '/' || r.path === '/sites/' ? 'daily' : 'weekly' })), { loc: HOST + '/privacy.html', p: '0.4', f: 'monthly' }, { loc: HOST + '/terms.html', p: '0.4', f: 'monthly' }];
 fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.f}</changefreq>\n    <priority>${u.p}</priority>\n  </url>`).join('\n')}\n</urlset>\n`);
-console.log(`build-pages: ${n} pages written, sitemap has ${urls.length} URLs`);
+// llms.txt: a short plain-text map of the site for AI search engines and assistants (llmstxt.org)
+fs.writeFileSync(path.join(SITE, 'llms.txt'), `# Webly\n\n> ${ROUTES[0].desc} Made by CodeLove (https://codelove.in). Free, read-only, works in the browser.\n\n## Main pages\n\n${ROUTES.filter((r) => !r.tool).map((r) => `- [${r.title.split('|')[0].trim()}](${HOST}${r.path}): ${r.desc}`).join('\n')}\n\n## Free SEO tools\n\n${ROUTES.filter((r) => r.tool).map((r) => `- [${byId(r.tool).name}](${HOST}${r.path}): ${r.desc}`).join('\n')}\n\n## Optional\n\n- [Privacy](${HOST}/privacy.html)\n- [Terms](${HOST}/terms.html)\n`);
+console.log(`build-pages: ${n} pages written, sitemap has ${urls.length} URLs, llms.txt written`);

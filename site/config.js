@@ -14,4 +14,6 @@ window.PULSE_CONFIG = {
   // Page-fetch proxy used by the tools (broken links, page checker, health, uptime).
   // Local: served by dev-server.js. Production: URL of the Cloudflare Worker in /worker.
   proxy: '/api/fetch',
+  // Live: codeloveFetch Cloud Function (youtube-for-me/functions/src/codelove/fetch.ts), signed-in users only.
+  proxyLive: 'https://asia-south1-fir-4b5dc.cloudfunctions.net/codeloveFetch',
 };

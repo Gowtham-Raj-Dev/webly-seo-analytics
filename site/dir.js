@@ -26,6 +26,8 @@
     },
     async signIn() { await init(); const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await auth.signInWithPopup(p); },
     async signOut() { await init(); await auth.signOut(); },
+    /** The signed-in person's Firebase ID token (for the tools' fetch proxy), or null. */
+    async token() { try { await init(); return auth && auth.currentUser ? await auth.currentUser.getIdToken() : null; } catch { return null; } },
     /** Public list for the home page and /sites/. */
     async list(limit = 60) {
       await init();

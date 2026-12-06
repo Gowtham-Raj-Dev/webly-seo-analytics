@@ -275,7 +275,7 @@ function shell(r) {
   else if (showCtl && sites.length) list = `<div class="wp-label">Sites</div><nav class="wp-list">${[`<a data-site="all" class="${S.site === 'all' ? 'on' : ''}">${I('globe', 17)}<span>All sites</span><em>${sites.length}</em></a>`, ...sites.map((s) => `<a data-site="${esc(s.d)}" class="${S.site === s.d ? 'on' : ''}" title="${esc(s.d)}">${fav(s)}<span>${esc(s.n)}</span></a>`)].join('')}</nav>`;
   return `<div class="shell"><aside class="side wside" style="--c:${color}"><a class="brand" href="/" data-nav title="${BRAND.name} home"><span class="logo">${I('pulse')}</span><span class="wb-t">${BRAND.name}<small>Website tools</small></span></a>
     <div class="wrail" role="navigation" aria-label="Sections">${rail}</div>
-    <div class="wpanel"><div class="wp-head"><span class="wp-ic">${I(curN[1], 18)}</span><div class="wp-t"><b>${esc(tt[0])}</b><span>${sub}</span></div></div>${list}
+    <div class="wpanel"><div class="wp-head"><span class="wp-ic">${I(curN[1], 18)}</span><div class="wp-t"><b>${esc(tt[0])}</b><span>${sub}</span></div></div><button type="button" class="wp-search" data-palette>${I('search', 16)}<span>Search</span><kbd>Ctrl K</kbd></button>${list}
     <div class="wp-conn"><b>${S.demo ? 'Demo mode' : st ? 'Session ended' : connCount() + '/3 connected'}</b><small>${S.demo ? 'Showing sample numbers.' : st ? 'Reconnect to load fresh numbers.' : connCount() === 3 ? 'All sources are live.' : 'Connect the rest to unlock every report.'}</small><button data-go="connect">${S.demo ? 'Use my data' : st ? 'Reconnect' : connCount() === 3 ? 'Manage' : 'Connect now'}</button></div></div></aside>
     <main class="main"><div class="top"><div class="title"><h1>${tt[0]}</h1><p>${tt[1]}</p></div>
       ${showCtl ? `<div class="menu" id="mSite"><button class="ctl" data-menu="mSite">${cur ? fav(cur) : `<span class="fav" style="background:var(--a1)">${I('globe', 15)}</span>`}<span>${cur ? esc(cur.n) : 'All sites'}</span>${I('chev', 16)}</button><div class="drop dsite">${sites.length > 6 ? '<input class="input dsearch" placeholder="Search sites..." data-dsearch autocomplete="off">' : ''}<a data-site="all" class="${S.site === 'all' ? 'on' : ''}"><span class="fav" style="background:var(--a1)">${I('globe', 15)}</span>All sites</a>${sites.map((s) => `<a data-site="${esc(s.d)}" class="${S.site === s.d ? 'on' : ''}">${fav(s)}<span><b style="display:block">${esc(s.n)}</b><small style="color:var(--tx3)">${esc(s.d)}</small></span></a>`).join('')}</div></div>
@@ -880,6 +880,57 @@ document.addEventListener('input', (e) => { const i = e.target.closest('[data-ds
 window.addEventListener('hashchange', render);
 window.addEventListener('popstate', () => { if (location.pathname !== lastPath) { lastPath = location.pathname; window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); render(); } });
 setInterval(() => { const n = document.getElementById('liveN'); if (n && S.demo) n.textContent = Math.max(3, +n.textContent + Math.round((Math.random() - .5) * 4)); }, 3500);
+
+/* ---------- quick search (Ctrl+K / ⌘K, or "/"): jump to any section, tool or site, or run an action ---------- */
+function paletteItems() {
+  const out = [];
+  NAV.filter((n) => n[0] !== 'H').forEach((n) => out.push({ g: 'Go to', ic: n[1], t: n[2], s: (TITLES[n[0]] || [])[1] || '', run: () => { location.hash = '#/' + n[0]; } }));
+  TL.list.forEach((t) => out.push({ g: 'Tools', ic: t.i, t: t.n, s: t.d, run: () => { location.hash = '#/tools/' + t.id; } }));
+  enabled().forEach((s) => out.push({ g: 'Sites', site: s, t: s.n, s: s.d, run: () => { S.site = s.d; save(); if (!['', 'analytics', 'search', 'adsense'].includes(route())) location.hash = '#/'; else rerender(); } }));
+  out.push({ g: 'Actions', ic: S.theme === 'dark' ? 'sun' : 'moon', t: S.theme === 'dark' ? 'Light theme' : 'Dark theme', s: 'Switch the colours', run: () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; save(); rerender(); } });
+  out.push({ g: 'Actions', ic: 'file', t: 'Generate report', s: 'One click report you can read or hand to an AI', run: () => { location.hash = '#/reports'; } });
+  out.push({ g: 'Actions', ic: 'plug', t: 'Connect Google', s: 'Analytics, Search Console, AdSense', run: () => { location.hash = '#/connect'; } });
+  out.push({ g: 'Actions', ic: 'globe', t: 'All sites', s: 'Show every site together', run: () => { S.site = 'all'; save(); rerender(); } });
+  return out;
+}
+function openPalette() {
+  if (!signed() || !ISDASH() || document.getElementById('pal')) return;
+  const items = paletteItems();
+  const box = document.createElement('div');
+  box.id = 'pal';
+  box.innerHTML = `<div class="pal-scrim"></div><div class="pal" role="dialog" aria-modal="true" aria-label="Quick search"><label class="pal-in">${I('search', 18)}<input placeholder="Search pages, tools, sites, actions…" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></label><div class="pal-list" role="listbox"></div><div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Ctrl</kbd><kbd>K</kbd> anywhere</span></div></div>`;
+  document.body.appendChild(box);
+  const input = box.querySelector('input'), list = box.querySelector('.pal-list');
+  let shown = [], at = 0;
+  const close = () => box.remove();
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    shown = items.filter((it) => words.every((w) => `${it.t} ${it.s} ${it.g}`.toLowerCase().includes(w))).slice(0, 40);
+    at = Math.min(at, Math.max(0, shown.length - 1));
+    let g = '';
+    list.innerHTML = shown.length ? shown.map((it, i) => `${it.g !== g ? `<div class="pal-g">${(g = it.g)}</div>` : ''}<button type="button" class="pal-it${i === at ? ' on' : ''}" data-i="${i}" role="option" aria-selected="${i === at}">${it.site ? fav(it.site) : `<span class="pal-ic">${I(it.ic, 16)}</span>`}<span class="pal-t"><b>${esc(it.t)}</b><small>${esc(it.s)}</small></span>${I('arrow', 15)}</button>`).join('') : `<div class="pal-none">Nothing found for “${esc(input.value)}”</div>`;
+    const on = list.querySelector('.pal-it.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  };
+  const go = (i) => { const it = shown[i]; if (!it) return; close(); it.run(); };
+  input.addEventListener('input', () => { at = 0; draw(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); at = Math.min(at + 1, shown.length - 1); draw(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(at - 1, 0); draw(); }
+    else if (e.key === 'Enter') { e.preventDefault(); go(at); }
+    else if (e.key === 'Escape') close();
+  });
+  list.addEventListener('click', (e) => { const b = e.target.closest('.pal-it'); if (b) go(+b.dataset.i); });
+  list.addEventListener('mousemove', (e) => { const b = e.target.closest('.pal-it'); if (b && +b.dataset.i !== at) { at = +b.dataset.i; list.querySelectorAll('.pal-it').forEach((x) => x.classList.toggle('on', +x.dataset.i === at)); } });
+  box.querySelector('.pal-scrim').addEventListener('click', close);
+  draw(); input.focus();
+}
+document.addEventListener('keydown', (e) => {
+  const typing = /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const p = document.getElementById('pal'); if (p) p.remove(); else openPalette(); }
+  else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openPalette(); }
+});
+document.addEventListener('click', (e) => { if (e.target.closest('[data-palette]')) openPalette(); });
 
 window.UI = { I, fav, esc, fmt, toast, sites: enabled, keywords: keywordsFor, addSite: addSiteFlow, rerender: () => rerender() };
 // Remember who was signed in, so a refresh shows the dashboard at once (Firebase confirms a moment later).

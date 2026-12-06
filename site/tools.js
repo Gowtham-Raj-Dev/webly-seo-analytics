@@ -28,12 +28,17 @@
           if (j && (j.ok || j.status > 0 || j.text)) return { ...j, ms: j.ms || Math.round(performance.now() - t0) };
         }
       } catch (e) { /* fallback to direct */ }
-    } else if (CFG.proxy && CFG.proxy !== '/api/fetch') {
+    } else if (CFG.proxyLive) {
+      // 1b. Live: the codeloveFetch proxy (needs sign-in; demo visitors fall through to the direct fetch)
       try {
-        const r = await fetch(`${CFG.proxy}?m=${mode}&u=${encodeURIComponent(cur)}`, { cache: 'no-store' });
-        if (r.ok) {
-          const j = await r.json();
-          if (j && (j.ok || j.status > 0 || j.text)) return { ...j, ms: j.ms || Math.round(performance.now() - t0) };
+        const tok = window.DIR && DIR.token ? await DIR.token() : null;
+        if (tok) {
+          const r = await fetch(`${CFG.proxyLive}?m=${mode}&u=${encodeURIComponent(cur)}`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tok } });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && (j.ok || j.status > 0 || j.text)) return { ...j, ms: j.ms || Math.round(performance.now() - t0) };
+            if (j && j.error === 'blocked') return { ok: false, status: 0, url: cur, ms: 0, size: 0, text: '', error: 'blocked' };
+          }
         }
       } catch (e) { /* fallback to direct */ }
     }
