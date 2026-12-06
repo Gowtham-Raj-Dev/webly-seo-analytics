@@ -729,3 +729,9 @@ body.busy:before{content:"";position:fixed;top:0;left:0;height:3px;z-index:200;b
 
 /* the connection box stays at the bottom of the panel even with a long site list */
 .wpanel{padding-bottom:0}.wp-conn{position:sticky;bottom:0;z-index:1;background:var(--side);padding:14px 10px 16px;margin-top:auto}.wpanel .wp-list{padding-bottom:12px}
+
+/* dark theme: a thin line between the black rail and the black panel; sidebar exactly the window height */
+[data-theme=dark] .side.wside{background:linear-gradient(90deg,#000 78px,#232327 78px 79px,#000 79px)}
+[data-theme=light] .side.wside{background:linear-gradient(90deg,#000 78px,var(--side) 78px)}
+.side.wside{height:100vh;height:100dvh}
+.wside .brand{border-bottom:1px solid var(--line);margin-bottom:6px}
