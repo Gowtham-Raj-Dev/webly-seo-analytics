@@ -7,7 +7,7 @@
 - [Webly: Free Website Analytics & SEO Audit Tool](https://webly.codelove.in/): Free website analytics dashboard and SEO audit tool. Google Analytics, Search Console and AdSense for all your sites in one place, plus a 30+ point site audit.
 - [Free SEO Tools: Site Audit, Broken Links, PageSpeed](https://webly.codelove.in/tools/): 9 free SEO tools in one place: site audit with fixes, site health checker, broken link checker, PageSpeed checker, keyword rank tracker, uptime monitor and more.
 - [Connected Sites: Websites Using Webly](https://webly.codelove.in/sites/): Websites connected to Webly by their owners. Discover new sites, or connect your own Google account to get your site listed here for free.
-- [Community Messages: Feedback & SEO Tool Ideas](https://webly.codelove.in/community/): Share feedback, SEO audit check requests, analytics suggestions, or bug reports for Webly. Replies from Gowtham appear right here.
+- [Contact Webly: Questions, Bugs & Ideas](https://webly.codelove.in/contact/): Contact the Webly team: a question about your dashboard, a bug in an SEO tool, or an idea for a new check. Send a message with the form, by email or on WhatsApp.
 
 ## Free SEO tools
 

@@ -594,17 +594,17 @@ const LOGO = () => `<span class="logo">${I('pulse')}</span>`;
 const ctaBtn = (t, next) => signed() ? `<a class="gbtn" href="${next || '/dashboard'}" data-nav>${I('home', 17)} Open your dashboard</a>` : `<button class="gbtn" data-act="login"${next ? ` data-next="${next}"` : ''}>${GLOGO} ${t}</button>`;
 function lpNav() {
   const me = signed(), here = location.pathname, on = (p) => (here === p ? ' class="on"' : '');
-  return `<header class="lp-nav"><div class="lp-navin"><a class="brand" href="/" data-nav style="padding:0">${LOGO()}${BRAND.name}</a><nav><a href="/#lpWa" data-nav>Live analytics</a><a href="/#lpFeat" data-nav>Features</a><a href="/tools/" data-nav${on('/tools/')}>Tools</a><a href="/sites/" data-nav${on('/sites/')}>Connected sites</a><a href="/community/" data-nav${on('/community/')}>Community</a><a href="/#lpHow" data-nav>How it works</a><a href="/#lpFaq" data-nav>FAQ</a></nav><div class="lp-navr"><button class="lp-ic" data-act="theme" aria-label="Switch theme">${I(S.theme === 'dark' ? 'sun' : 'moon', 17)}</button>${me ? `<a class="btn p" href="/dashboard" data-nav>Dashboard ${I('arrow', 15)}</a>` : '<button class="btn p" data-act="login">Sign in</button>'}</div></div></header>`;
+  return `<header class="lp-nav"><div class="lp-navin"><a class="brand" href="/" data-nav style="padding:0">${LOGO()}${BRAND.name}</a><nav><a href="/#lpWa" data-nav>Live analytics</a><a href="/#lpFeat" data-nav>Features</a><a href="/tools/" data-nav${on('/tools/')}>Tools</a><a href="/sites/" data-nav${on('/sites/')}>Connected sites</a><a href="/#lpHow" data-nav>How it works</a><a href="/#lpFaq" data-nav>FAQ</a><a href="/contact/" data-nav${on('/contact/')}>Contact</a></nav><div class="lp-navr"><button class="lp-ic" data-act="theme" aria-label="Switch theme">${I(S.theme === 'dark' ? 'sun' : 'moon', 17)}</button>${me ? `<a class="btn p" href="/dashboard" data-nav>Dashboard ${I('arrow', 15)}</a>` : '<button class="btn p" data-act="login">Sign in</button>'}</div></div></header>`;
 }
 const lpEnd = () => `<section class="lp-end"><div class="lp-endin"><h2>See your websites clearly</h2><p>Sign in with Google and get your first report in a minute. Free, read-only, no credit card.</p>${ctaBtn('Get started free')}</div></section>`;
 function lpFoot() {
   const logo = LOGO();
   return `<footer class="lp-foot"><div class="lp-fb"><a class="brand" href="/" data-nav style="padding:0">${logo}${BRAND.name}</a><p>Free website analytics dashboard, SEO audit and problem fixer for every site you own. Part of the CodeLove family of free tools.</p></div>
-    <div><h4>Product</h4><a href="/#lpFeat" data-nav>Features</a><a href="/tools/" data-nav>Free SEO tools</a><a href="/sites/" data-nav>Connected sites</a><a href="/community/" data-nav>Community</a><a href="/#lpHow" data-nav>How it works</a><a href="/#lpFaq" data-nav>FAQ</a><a href="/dashboard" data-nav>Dashboard</a></div>
+    <div><h4>Product</h4><a href="/#lpFeat" data-nav>Features</a><a href="/tools/" data-nav>Free SEO tools</a><a href="/sites/" data-nav>Connected sites</a><a href="/#lpHow" data-nav>How it works</a><a href="/#lpFaq" data-nav>FAQ</a><a href="/dashboard" data-nav>Dashboard</a></div>
     <div><h4>Popular tools</h4>${PAGES.TOOLS.slice(0, 5).map((t) => `<a href="${t.path}" data-nav>${t.name}</a>`).join('')}</div>
-    <div><h4>Company</h4><a href="https://codelove.in" target="_blank" rel="noopener">CodeLove Home</a><a href="https://codelove.in/about" target="_blank" rel="noopener">About CodeLove</a><a href="https://gowtham.codelove.in" target="_blank" rel="noopener">About Gowtham</a><a href="https://codelove.in/contact" target="_blank" rel="noopener">Contact Us</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a></div>
-    <div class="lp-net"><h4>CodeLove network</h4><div>${NETWORK.map((n) => `<a href="${n[1]}" target="_blank" rel="noopener"><img src="/img/net/${n[2]}" alt="" width="18" height="18" loading="lazy" onerror="this.remove()">${n[0]}</a>`).join('')}</div></div>
-    <div class="lp-copy"><span>&copy; ${new Date().getFullYear()} ${BRAND.name} by CodeLove. All rights reserved.</span><span class="lp-credit">Built with <i>&hearts;</i> by <a href="https://gowtham.codelove.in" target="_blank" rel="noopener">Gowtham</a> &middot; <a href="https://codelove.in" target="_blank" rel="noopener">CodeLove</a> &middot; <a href="https://codelove.in/contact" target="_blank" rel="noopener">Contact Us</a> &middot; <a href="https://wa.me/916369494396" target="_blank" rel="noopener" aria-label="WhatsApp" class="lp-wa"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a> <a href="mailto:gowtham@codelove.in">gowtham@codelove.in</a></span></div>
+    <div><h4>Company</h4><a href="https://codelove.in" target="_blank" rel="noopener">CodeLove Home</a><a href="https://codelove.in/about" target="_blank" rel="noopener">About CodeLove</a><a href="https://gowtham.codelove.in" target="_blank" rel="noopener">About Gowtham</a><a href="/contact/" data-nav>Contact Us</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms</a></div>
+    <div class="lp-net"><nav aria-label="CodeLove network"><h4>CodeLove network</h4><div>${NETWORK.map((n) => `<a href="${n[1]}" target="_blank" rel="noopener"><img src="/img/net/${n[2]}" alt="" width="18" height="18" loading="lazy" onerror="this.remove()">${n[0]}</a>`).join('')}</div></nav><div class="lp-parent"><a href="https://codelove.in" target="_blank" rel="noopener" aria-label="CodeLove — codelove.in"><img class="on-light" src="/img/codelove-footer-on-light.png" alt="CodeLove" width="704" height="144" loading="lazy"><img class="on-dark" src="/img/codelove-footer-on-dark.png" alt="CodeLove" width="704" height="144" loading="lazy"></a><p>CodeLove makes free web tools, apps and games for creators, students and developers — simple to use, no hidden fees.</p></div></div>
+    <div class="lp-copy"><span>&copy; ${new Date().getFullYear()} ${BRAND.name} by CodeLove. All rights reserved.</span><span class="lp-credit">Built with <i>&hearts;</i> by <a href="https://gowtham.codelove.in" target="_blank" rel="noopener">Gowtham</a> &middot; <a href="https://codelove.in" target="_blank" rel="noopener">CodeLove</a> &middot; <a href="/contact/" data-nav>Contact Us</a> &middot; <a href="https://wa.me/916369494396" target="_blank" rel="noopener" aria-label="WhatsApp" class="lp-wa"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a> <a href="mailto:gowtham@codelove.in">gowtham@codelove.in</a></span></div>
   </footer>`;
 }
 
@@ -627,8 +627,9 @@ function sitesPage() {
   return `<div class="lp">${lpNav()}<section class="pg-hero"><div class="lp-bg" aria-hidden="true"></div>${crumbs([['Connected sites']])}<span class="lp-eye">Connected sites</span><h1>Websites connected to ${BRAND.name}</h1><p>Real websites whose owners use ${BRAND.name}. Sign in and connect Google, and your sites show up here too, for free.</p><div class="lp-cta">${ctaBtn('Add my website free')}</div></section>
     <section class="lp-sec pg-sec"><div id="dirAll">${dirGrid(0)}</div></section>${lpEnd()}${lpFoot()}</div>`;
 }
-function communityPage() {
-  return `<div class="lp">${lpNav()}<section class="pg-sec" style="padding-top:96px"><div id="weblyCommunityBox"></div></section>${lpFoot()}</div>`;
+function contactPage() {
+  return `<div class="lp">${lpNav()}<section class="pg-hero"><div class="lp-bg" aria-hidden="true"></div>${crumbs([['Contact']])}<h1>Contact us</h1><p>A question about your dashboard, a bug in a tool, or an idea for a new check? Send us a message.</p></section>
+    <section class="lp-sec pg-sec" style="padding-top:32px"><div class="card pg-card" id="weblyContact"></div></section>${lpFoot()}</div>`;
 }
 /** Which public page is this path? Returns html, or '' when it is not a public page. */
 function publicPage() {
@@ -636,7 +637,7 @@ function publicPage() {
   if (p === '/') return loginPage();
   if (p === '/tools/') return toolsPage();
   if (p === '/sites/') return sitesPage();
-  if (p === '/community/') return communityPage();
+  if (p === '/contact/') return contactPage();
   const m = p.match(/^\/tools\/([a-z0-9-]+)\/$/), t = m && PAGES.bySlug(m[1]);
   return t ? toolPage(t) : '';
 }
@@ -779,18 +780,15 @@ async function render() {
     if (curTool && toolBox && typeof TL !== 'undefined' && typeof TL.render === 'function') {
       cleanup = TL.render(curTool.id, toolBox) || null;
     }
-    const commBox = document.getElementById('weblyCommunityBox');
-    if (commBox && typeof CL_COMMUNITY !== 'undefined') {
-      cleanup = CL_COMMUNITY.mount(commBox, {
+    const contactBox = document.getElementById('weblyContact');
+    if (contactBox && typeof CL_CONTACT !== 'undefined') {
+      CL_CONTACT.mount(contactBox, {
         site: 'webly.codelove.in',
-        siteName: 'Webly',
-        subtitle: 'Suggest new SEO audit checks, Analytics/Search Console widgets, or report site-scanner bugs. Replies from Gowtham appear right here.',
-        topics: ['SEO Site Audit', 'Webly Tag (w.js)', 'Google Analytics', 'Search Console', 'Broken Links'],
-        placeholder: 'What SEO check, dashboard view, or fix would help your websites?',
-        theme: 'auto',
+        email: 'gowtham@codelove.in',
         accent: '#4f46e5',
         accentInk: '#ffffff',
-      }) || null;
+        bugHint: 'Which tool or page? Which website did you check, and what happened?',
+      });
     }
     const id = location.hash.slice(1), el = id && document.getElementById(id);
     if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
